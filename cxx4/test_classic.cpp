@@ -41,6 +41,30 @@ int main()
 	    throw NcException( "Holy Mother of Pearl!", __FILE__, __LINE__);
       }
 
+      // A start/count vector shorter than the variable's rank must be rejected
+      // instead of being read past its end by the C library.
+      {
+        NcFile ncFile("test_classic.nc", NcFile::write);
+        vector<NcDim> dims;
+        dims.push_back(ncFile.getDim("dim1"));
+        dims.push_back(ncFile.getDim("dim3"));
+        NcVar var = ncFile.addVar("var2d", ncInt, dims);
+        int values[11][13] = {{0}};
+        var.putVar(&values[0][0]);
+        vector<size_t> start(1, 0);   /* the variable has rank 2 */
+        vector<size_t> count(1, 1);
+        int value = 0;
+        bool thrown = false;
+        try {
+          var.getVar(start, count, &value);
+        } catch (const NcException&) {
+          thrown = true;
+        }
+        if (!thrown)
+          throw NcException("Short start/count vector was accepted", __FILE__, __LINE__);
+        cout << "testing rejection of short start/count vectors..." << endl;
+      }
+
       // and redefinition
       {
         NcFile ncFile("test_classic.nc", NcFile::write);

@@ -26,6 +26,24 @@ namespace netCDF {
 
 using namespace netCDF;
 
+/* nc_get_vara*(), nc_get_vars*() and nc_get_var1*() read one entry per variable
+ * dimension from these vectors. A vector shorter than the variable's rank would
+ * be read past its end, so reject it here. */
+static void
+checkVectorLength(const NcVar& var, const vector<size_t>& v)
+{
+  if(v.size() < static_cast<size_t>(var.getDimCount()))
+    throw NcException("Index out of range",__FILE__,__LINE__);
+}
+
+static void
+checkStrideLength(const NcVar& var, const vector<ptrdiff_t>& v)
+{
+  /* an empty stride vector selects the default stride of one */
+  if(!v.empty() && v.size() < static_cast<size_t>(var.getDimCount()))
+    throw NcException("Index out of range",__FILE__,__LINE__);
+}
+
 // assignment operator
 NcVar& NcVar::operator=(const NcVar & rhs)
 {
@@ -836,6 +854,7 @@ void NcVar::putVar(const void* dataValues) const {
 ///////////////////
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const string& datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     throw NcException("user-defined type must be of type void",__FILE__,__LINE__);
@@ -847,6 +866,7 @@ void NcVar::putVar(const vector<size_t>& index, const string& datumValue) const 
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const unsigned char* datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     throw NcException("user-defined type must be of type void",__FILE__,__LINE__);
@@ -855,6 +875,7 @@ void NcVar::putVar(const vector<size_t>& index, const unsigned char* datumValue)
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const signed char* datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     throw NcException("user-defined type must be of type void",__FILE__,__LINE__);
@@ -863,6 +884,7 @@ void NcVar::putVar(const vector<size_t>& index, const signed char* datumValue) c
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const short datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -871,6 +893,7 @@ void NcVar::putVar(const vector<size_t>& index, const short datumValue) const {
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const int datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -879,6 +902,7 @@ void NcVar::putVar(const vector<size_t>& index, const int datumValue) const {
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const long datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -887,6 +911,7 @@ void NcVar::putVar(const vector<size_t>& index, const long datumValue) const {
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const float datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -895,6 +920,7 @@ void NcVar::putVar(const vector<size_t>& index, const float datumValue) const {
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const double datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -903,6 +929,7 @@ void NcVar::putVar(const vector<size_t>& index, const double datumValue) const {
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const unsigned short datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -911,6 +938,7 @@ void NcVar::putVar(const vector<size_t>& index, const unsigned short datumValue)
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const unsigned int datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -919,6 +947,7 @@ void NcVar::putVar(const vector<size_t>& index, const unsigned int datumValue) c
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const long long datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -927,6 +956,7 @@ void NcVar::putVar(const vector<size_t>& index, const long long datumValue) cons
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const unsigned long long datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_var1(groupId, myId,&index[0],&datumValue),__FILE__,__LINE__);
@@ -935,6 +965,7 @@ void NcVar::putVar(const vector<size_t>& index, const unsigned long long datumVa
 }
 // Writes a single datum value into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& index, const char** datumValue) const {
+  checkVectorLength(*this, index);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     throw NcException("user-defined type must be of type void",__FILE__,__LINE__);
@@ -943,6 +974,7 @@ void NcVar::putVar(const vector<size_t>& index, const char** datumValue) const {
 }
 // Writes a single datum value into the netCDF variable with no data conversion.
 void NcVar::putVar(const vector<size_t>& index, const void* datumValue) const {
+  checkVectorLength(*this, index);
     ncCheckDataMode(groupId);
     ncCheck(nc_put_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
 }
@@ -952,6 +984,8 @@ void NcVar::putVar(const vector<size_t>& index, const void* datumValue) const {
 
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -960,6 +994,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const unsigned char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -968,6 +1004,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const signed char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -976,6 +1014,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -984,6 +1024,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -992,6 +1034,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1000,6 +1044,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const float* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1008,6 +1054,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const double* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1016,6 +1064,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const unsigned short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1024,6 +1074,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const unsigned int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1032,6 +1084,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1040,6 +1094,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const unsigned long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1048,6 +1104,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const char** dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
@@ -1056,6 +1114,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Writes an array of values into the netCDF variable with no data conversion.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, const void* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
     ncCheckDataMode(groupId);
     ncCheck(nc_put_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
 }
@@ -1066,6 +1126,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1074,6 +1136,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const unsigned char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1082,6 +1146,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const signed char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1090,6 +1156,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1098,6 +1166,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1106,6 +1176,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1114,6 +1186,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const float* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1122,6 +1196,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const double* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1130,6 +1206,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const unsigned short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1138,6 +1216,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const unsigned int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1146,6 +1226,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1154,6 +1236,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const unsigned long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1162,6 +1246,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const char** dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
@@ -1170,6 +1256,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a set of subsampled array values into the netCDF variable with no data conversion.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep,  const void* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
     ncCheckDataMode(groupId);
     ncCheck(nc_put_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
 }
@@ -1178,6 +1266,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 ////////////////////
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1186,6 +1276,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const unsigned char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1194,6 +1286,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const signed char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1202,6 +1296,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1210,6 +1306,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1218,6 +1316,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1226,6 +1326,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const float* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1234,6 +1336,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const double* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1242,6 +1346,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const unsigned short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1250,6 +1356,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const unsigned int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1258,6 +1366,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1266,6 +1376,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const unsigned long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1274,6 +1386,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const char** dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
   ncCheckDataMode(groupId);
   if (getType().isNonPrimitive())
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1282,6 +1396,8 @@ void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, co
 }
 // Writes a mapped array section of values into the netCDF variable with no data conversion.
 void NcVar::putVar(const vector<size_t>& startp, const vector<size_t>&countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, const void* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkStrideLength(*this, stridep);
     ncCheckDataMode(groupId);
     ncCheck(nc_put_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
 }
@@ -1396,6 +1512,7 @@ void NcVar::getVar(void* dataValues) const {
 
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, char* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1403,6 +1520,7 @@ void NcVar::getVar(const vector<size_t>& index, char* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, unsigned char* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1410,6 +1528,7 @@ void NcVar::getVar(const vector<size_t>& index, unsigned char* datumValue) const
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, signed char* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1417,6 +1536,7 @@ void NcVar::getVar(const vector<size_t>& index, signed char* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, short* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1424,6 +1544,7 @@ void NcVar::getVar(const vector<size_t>& index, short* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, int* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1431,6 +1552,7 @@ void NcVar::getVar(const vector<size_t>& index, int* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, long* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1438,6 +1560,7 @@ void NcVar::getVar(const vector<size_t>& index, long* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, float* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1445,6 +1568,7 @@ void NcVar::getVar(const vector<size_t>& index, float* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, double* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1452,6 +1576,7 @@ void NcVar::getVar(const vector<size_t>& index, double* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, unsigned short* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1459,6 +1584,7 @@ void NcVar::getVar(const vector<size_t>& index, unsigned short* datumValue) cons
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, unsigned int* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1466,6 +1592,7 @@ void NcVar::getVar(const vector<size_t>& index, unsigned int* datumValue) const 
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, long long* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1473,6 +1600,7 @@ void NcVar::getVar(const vector<size_t>& index, long long* datumValue) const {
 }
 // Reads a single datum value of a netCDF variable
 void NcVar::getVar(const vector<size_t>& index, unsigned long long* datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1480,6 +1608,7 @@ void NcVar::getVar(const vector<size_t>& index, unsigned long long* datumValue) 
 }
 // Reads a single datum value of a netCDF variable.
 void NcVar::getVar(const vector<size_t>& index, char** datumValue) const {
+  checkVectorLength(*this, index);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
   else
@@ -1487,6 +1616,7 @@ void NcVar::getVar(const vector<size_t>& index, char** datumValue) const {
 }
 // Reads a single datum value of a netCDF variable with no data conversion.
 void NcVar::getVar(const vector<size_t>& index, void* datumValue) const {
+  checkVectorLength(*this, index);
     ncCheck(nc_get_var1(groupId, myId,&index[0],datumValue),__FILE__,__LINE__);
 }
 
@@ -1496,6 +1626,8 @@ void NcVar::getVar(const vector<size_t>& index, void* datumValue) const {
 
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1503,6 +1635,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, unsigned char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1510,6 +1644,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, u
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, signed char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1517,6 +1653,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, s
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1524,6 +1662,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, s
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1531,6 +1671,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, i
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1538,6 +1680,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, l
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, float* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1545,6 +1689,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, f
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, double* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1552,6 +1698,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, d
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, unsigned short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1559,6 +1707,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, u
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, unsigned int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1566,6 +1716,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, u
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1573,6 +1725,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, l
 }
 // Reads an array of values from  a netCDF variable
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, unsigned long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1580,6 +1734,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, u
 }
 // Reads an array of values from  a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, char** dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1587,6 +1743,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads an array of values from  a netCDF variable with no data conversion.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, void* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
     ncCheck(nc_get_vara(groupId, myId,&startp[0],&countp[0],dataValues),__FILE__,__LINE__);
 }
 
@@ -1595,6 +1753,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, v
 
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1602,6 +1763,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, unsigned char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1609,6 +1773,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, signed char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1616,6 +1783,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1623,6 +1793,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1630,6 +1803,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1637,6 +1813,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, float* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1644,6 +1823,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, double* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1651,6 +1833,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, unsigned short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1658,6 +1843,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, unsigned int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1665,6 +1853,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1672,6 +1863,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, unsigned long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1679,6 +1873,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, char** dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
   else
@@ -1686,6 +1883,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a subsampled (strided) array section of values from a netCDF variable with no data conversion.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, void* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
     ncCheck(nc_get_vars(groupId, myId,&startp[0],&countp[0],&stridep[0],dataValues),__FILE__,__LINE__);
 }
 
@@ -1694,6 +1894,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1701,6 +1904,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, unsigned char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1708,6 +1914,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, signed char* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1715,6 +1924,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1722,6 +1934,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1729,6 +1944,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1736,6 +1954,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, float* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1743,6 +1964,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, double* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1750,6 +1974,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, unsigned short* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   NcType::ncType typeClass(getType().getTypeClass());
   if(typeClass == NcType::nc_VLEN ||typeClass == NcType::nc_OPAQUE || typeClass == NcType::nc_ENUM || typeClass == NcType::nc_COMPOUND)
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
@@ -1758,6 +1985,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, unsigned int* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1765,6 +1995,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1772,6 +2005,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, unsigned long long* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1779,6 +2015,9 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, char** dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
   if (getType().isNonPrimitive())
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
   else
@@ -1786,5 +2025,8 @@ void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, c
 }
 // Reads a mapped array section of values from a netCDF variable with no data conversion.
 void NcVar::getVar(const vector<size_t>& startp, const vector<size_t>& countp, const vector<ptrdiff_t>& stridep, const vector<ptrdiff_t>& imapp, void* dataValues) const {
+  checkVectorLength(*this, startp);
+  checkVectorLength(*this, countp);
+  checkStrideLength(*this, stridep);
     ncCheck(nc_get_varm(groupId, myId,&startp[0],&countp[0],&stridep[0],&imapp[0],dataValues),__FILE__,__LINE__);
 }
